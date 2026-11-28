@@ -1,0 +1,36 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  vscode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - run: npm ci
+        working-directory: vscode
+      - run: node --check src/extension.js
+        working-directory: vscode
+      - run: npm run package
+        working-directory: vscode
+  zed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo check --manifest-path zed/Cargo.toml
+      - run: |
+          grep -F 'repository = "https://github.com/entropiee12/zov-extensions"' zed/extension.toml
+          test -f grammar.js
+  intellij:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew buildPlugin
+        working-directory: intellij

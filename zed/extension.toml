@@ -28,8 +28,8 @@ version = "1.2.0"
 schema_version = 1
 
 [grammars.zov]
-repository = "file:///home/foggy/zov/editors/zed/tree-sitter-zov"
-rev = "f8c892dfc485d5c385cea3aecf84b5328f40b6d4"
+repository = "https://github.com/entropiee12/zov-extensions"
+rev = "83661d409de715fba59619a7cbb936835e91d3b3"
 
 [language_servers.zov-lsp]
 name = "Zov LSP"
