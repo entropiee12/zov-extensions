@@ -1,0 +1,15 @@
+// Parser and query fixture for the Neovim integration CI job.
+use std::io;
+
+export fn fixture(value: i32) (i32 | NotFound) = {
+    let pair = Pair{ left = 0x0Fu8, right = 1_000usize };
+    if (value > pair.left as i32) {
+        return NotFound;
+    };
+    for (let i in 0..value) {
+        io::print("i={i}");
+    };
+    return 42;
+};
+
+type Pair = struct { left: u8, right: usize };
