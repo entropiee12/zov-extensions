@@ -30,7 +30,7 @@
     <description><![CDATA[
         Zov language support for CLion, IntelliJ IDEA Ultimate, and other
         IntelliJ-platform IDEs. Provides native syntax highlighting for the
-        full v1.2.0 grammar (string interpolation, hex/float literals with
+        full Zov grammar (string interpolation, hex/float literals with
         type suffixes, block comments), paired-brace matching, comment
         support, and full zov-lsp integration for diagnostics, completion,
         hover, folding, and structure view.

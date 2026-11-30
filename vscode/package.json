@@ -2,7 +2,7 @@
   "name": "zov",
   "displayName": "Zov",
   "description": "Zov language support: syntax highlighting, snippets, and zov-lsp integration (diagnostics, completion, hover)",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "publisher": "entropiee12",
   "license": "BSD-2-Clause",
   "icon": "icons/zov.png",
@@ -22,8 +22,13 @@
     "languages": [
       {
         "id": "zov",
-        "aliases": ["Zov", "zov"],
-        "extensions": [".zov"],
+        "aliases": [
+          "Zov",
+          "zov"
+        ],
+        "extensions": [
+          ".zov"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
