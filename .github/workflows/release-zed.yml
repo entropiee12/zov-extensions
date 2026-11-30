@@ -1,0 +1,48 @@
+name: Release Zed extension
+
+on:
+  push:
+    tags: ['zed-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example zed-v1.0.0)'
+        required: true
+        default: 'zed-v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: ref
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="${{ github.event.inputs.tag }}"
+          fi
+          version="${tag#zed-v}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: bash scripts/package-zed.sh "${{ steps.ref.outputs.version }}" "$GITHUB_SHA"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ref.outputs.tag }}
+          name: Zov Zed ${{ steps.ref.outputs.version }}
+          body: |
+            Zov Zed extension ${{ steps.ref.outputs.version }}.
+
+            Specification and release history:
+            https://entropiee12.github.io/zov-docs/language/specification/ and
+            https://entropiee12.github.io/zov-docs/releases/changelog/
+
+            Commits for this release: https://github.com/entropiee12/zov-extensions/commits/${{ steps.ref.outputs.tag }}
+
+            Thanks to @entropiee12 for the Zov editor integrations.
+          prerelease: ${{ contains(steps.ref.outputs.tag, '-') }}
+          fail_on_unmatched_files: true
+          files: dist/zov-zed-${{ steps.ref.outputs.version }}.tar.gz
