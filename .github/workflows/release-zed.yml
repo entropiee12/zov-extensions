@@ -43,6 +43,6 @@ jobs:
             Commits for this release: https://github.com/entropiee12/zov-extensions/commits/${{ steps.ref.outputs.tag }}
 
             Thanks to @entropiee12 for the Zov editor integrations.
-          prerelease: ${{ contains(steps.ref.outputs.tag, '-') }}
+          prerelease: ${{ contains(steps.ref.outputs.version, '-') }}
           fail_on_unmatched_files: true
           files: dist/zov-zed-${{ steps.ref.outputs.version }}.tar.gz
