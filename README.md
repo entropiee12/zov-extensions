@@ -4,24 +4,20 @@ Editor support for [Zov](https://github.com/entropiee12/zov), maintained togethe
 
 Install the compiler and [zov-lsp](https://github.com/entropiee12/zov-lsp) first. The LSP installer puts `zov-lsp` in `~/.local/bin`; ensure both `zov` and `zov-lsp` are on `PATH`.
 
-## Install an editor integration
+## Install and build
 
-Download the matching package from [Releases](https://github.com/entropiee12/zov-extensions/releases):
+Use [tagged releases](https://github.com/entropiee12/zov-extensions/releases) for VS Code and IntelliJ. VS Code and Zed are installed manually.
 
-- **VS Code:** `code --install-extension zov-vscode.vsix`
-- **IntelliJ IDEA / CLion:** **Settings → Plugins → gear menu → Install Plugin from Disk**, then select `zov-intellij.zip`.
-- **Zed:** clone this repository and run **zed: install dev extension** with its `zed` directory. The release archive contains the pinned Tree-sitter grammar source.
+| Editor | Install | Build or test locally |
+| --- | --- | --- |
+| VS Code | `code --install-extension zov-vscode.vsix` | `cd vscode && npm ci && npx vsce package` |
+| IntelliJ IDEA / CLion | **Settings → Plugins → Install Plugin from Disk**, then select `zov-intellij.zip`. | `cd intellij && ./gradlew buildPlugin` |
+| Zed | Run **zed: install dev extension** for the cloned `zed/` directory. The release archive contains the pinned Tree-sitter grammar source. | Load `zed/` as a development extension. |
 
-Packages are built from version tags. VS Code is not yet listed in the Marketplace, and Zed is not yet in its public extension registry; these instructions install the released packages directly.
-
-The VS Code extension supports `zov.lsp.path`. Zed and IntelliJ resolve `zov-lsp` from `PATH`.
-
-## Build locally
-
-- VS Code: `cd vscode && npm ci && npx vsce package`
-- IntelliJ / CLion: `cd intellij && ./gradlew buildPlugin`
-- Zed: load the `zed` folder as a development extension in Zed.
+VS Code supports `zov.lsp.path`. Zed and IntelliJ look for `zov-lsp` on `PATH`.
 
 ## AI usage
 
-The human maintainer designs the language, compiler direction, and related tooling, and reviews changes with a chatbot or coding agent. Agents implement substantial code, tests, and documentation under human direction and review. Review does not establish correctness or production readiness.
+The maintainer directs and reviews the project. AI assists with implementation, tests, and documentation.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and pull request standards.
