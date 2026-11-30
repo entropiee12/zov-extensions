@@ -1,0 +1,125 @@
+name: Nightly editor extensions
+
+on:
+  schedule:
+    # Run every night in UTC; the probe below skips the build if nothing moved.
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zov-editor-nightly
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      state: ${{ steps.check.outputs.state }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          extensions_sha=$(git rev-parse HEAD)
+          zov_sha=$(git ls-remote https://github.com/entropiee12/zov.git refs/heads/main | cut -f1)
+          lsp_sha=$(git ls-remote https://github.com/entropiee12/zov-lsp.git refs/heads/main | cut -f1)
+          next_state="extensions=${extensions_sha} zov=${zov_sha} lsp=${lsp_sha}"
+
+          previous_state=""
+          if git fetch --no-tags --quiet origin nightly-state; then
+            previous_state=$(git show refs/remotes/origin/nightly-state:nightly-state.txt 2>/dev/null || true)
+          fi
+
+          if [ "$previous_state" = "$next_state" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nightly skipped: extensions, compiler, and language server are unchanged."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Nightly build required."
+            echo "Previous: ${previous_state:-<none>}"
+            echo "Current:  ${next_state}"
+          fi
+          echo "state=$next_state" >> "$GITHUB_OUTPUT"
+
+  nightly:
+    runs-on: ubuntu-latest
+    needs: probe
+    if: needs.probe.outputs.changed == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Package every extension
+        run: |
+          bash scripts/package-vscode.sh nightly
+          bash scripts/package-intellij.sh nightly
+          bash scripts/package-zed.sh nightly "$GITHUB_SHA"
+          bash scripts/package-neovim.sh nightly
+          cd dist
+          sha256sum *.vsix *.zip *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+      - name: Move the nightly tag to this commit
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git tag -f nightly "$GITHUB_SHA"
+          git push --force origin refs/tags/nightly
+      - name: Publish the combined nightly release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nightly
+          name: Zov editor extensions nightly (${{ github.sha }})
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.vsix
+            dist/*.zip
+            dist/*.tar.gz
+            SHA256SUMS
+          body: |
+            Combined nightly build for VS Code, IntelliJ/CLion, Zed, and Neovim from `${{ github.sha }}`.
+
+            Verify downloaded archives against `SHA256SUMS`. See each editor's
+            1.0.0 release for the stable package set and the documentation site
+            for the specification and changelog.
+
+            Thanks to @entropiee12 for the Zov editor integrations.
+      - name: Record the nightly state
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git fetch --no-tags --quiet origin nightly-state; then
+            git switch nightly-state
+          else
+            git switch --orphan nightly-state
+          fi
+          printf '%s\n' "${{ needs.probe.outputs.state }}" > nightly-state.txt
+          git add nightly-state.txt
+          if git diff --cached --quiet; then
+            echo "Nightly state already up to date."
+          else
+            git commit -m "nightly state: $GITHUB_SHA"
+            git push origin nightly-state
+          fi
+
+  skipped:
+    runs-on: ubuntu-latest
+    needs: probe
+    if: needs.probe.outputs.changed != 'true'
+    steps:
+      - run: 'echo "Nightly skipped: no upstream movement since the last published nightly."'

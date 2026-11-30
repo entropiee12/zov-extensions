@@ -34,3 +34,25 @@ jobs:
           java-version: '21'
       - run: ./gradlew buildPlugin
         working-directory: intellij
+  neovim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n scripts/package-vscode.sh scripts/package-intellij.sh scripts/package-zed.sh scripts/package-neovim.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global tree-sitter-cli
+      - run: tree-sitter generate
+      - run: tree-sitter build -o parser/zov.so
+      - run: |
+          for query in neovim/queries/zov/*.scm; do
+            tree-sitter query "$query" neovim/fixture.zov >/dev/null
+          done
+      - name: Load the Neovim Lua modules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y neovim
+          nvim --headless -u NONE -n --noplugin \
+            -c 'lua for _, f in ipairs({"neovim/plugin/zov.lua","neovim/ftplugin/zov.lua","neovim/lua/zov/init.lua"}) do local ok, err = loadfile(f); assert(ok, err); end' \
+            -c 'quit'

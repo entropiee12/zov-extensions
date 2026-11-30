@@ -1,0 +1,13 @@
+# Editor package build artifacts
+node_modules/
+vscode/*.vsix
+intellij/build/
+intellij/.gradle/
+intellij/out/
+zed/target/
+neovim/parser/
+# Tree-sitter generated native parser sources and binaries.
+/src/
+/parser/
+/dist/
+.DS_Store

@@ -6,15 +6,20 @@ Install the compiler and [zov-lsp](https://github.com/entropiee12/zov-lsp) first
 
 ## Install and build
 
-Use [tagged releases](https://github.com/entropiee12/zov-extensions/releases) for VS Code and IntelliJ. VS Code and Zed are installed manually.
+Use [tagged releases](https://github.com/entropiee12/zov-extensions/releases) for VS Code, IntelliJ, and Neovim. Zed is installed manually from the release archive.
 
-| Editor | Install | Build or test locally |
-| --- | --- | --- |
-| VS Code | `code --install-extension zov-vscode.vsix` | `cd vscode && npm ci && npx vsce package` |
-| IntelliJ IDEA / CLion | **Settings → Plugins → Install Plugin from Disk**, then select `zov-intellij.zip`. | `cd intellij && ./gradlew buildPlugin` |
-| Zed | Run **zed: install dev extension** for the cloned `zed/` directory. The release archive contains the pinned Tree-sitter grammar source. | Load `zed/` as a development extension. |
+| Editor | Release tag | Install | Build or test locally |
+| --- | --- | --- | --- |
+| VS Code | `vscode-v1.0.0` | `code --install-extension zov-vscode-1.0.0.vsix` | `cd vscode && npm ci && npx vsce package` |
+| IntelliJ IDEA / CLion | `intellij-v1.0.0` | **Settings → Plugins → Install Plugin from Disk**, then select `zov-intellij-1.0.0.zip`. | `cd intellij && ./gradlew buildPlugin` |
+| Zed | `zed-v1.0.0` | Extract `zov-zed-1.0.0.tar.gz` and run **zed: install dev extension** for its `zed/` directory. | Load `zed/` as a development extension. |
+| Neovim | `neovim-v1.0.0` | Extract `zov-neovim-1.0.0.tar.gz` to a runtime directory named `zov.nvim`; build the Tree-sitter parser with `make -C neovim parser/zov.so`. | `make -C neovim parser/zov.so`, then open a `.zov` buffer. |
 
-VS Code supports `zov.lsp.path`. Zed and IntelliJ look for `zov-lsp` on `PATH`.
+A combined `nightly` release contains every extension above and is published only when
+this repository, the Zov compiler, or the language server has moved since the previous
+nightly run.
+
+VS Code supports `zov.lsp.path`. Zed, IntelliJ, and Neovim look for `zov-lsp` on `PATH`.
 
 ## AI usage
 
