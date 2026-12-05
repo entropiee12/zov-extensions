@@ -5,12 +5,17 @@ on:
     # Run every night in UTC; the probe below skips the build if nothing moved.
     - cron: '0 9 * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/nightly.yml'
+      - 'scripts/package-*.sh'
+      - 'intellij/build.gradle.kts'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: zov-editor-nightly
+  group: zov-editor-nightly-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,16 +31,16 @@ jobs:
         run: |
           set -euo pipefail
           extensions_sha=$(git rev-parse HEAD)
-          zov_sha=$(git ls-remote https://github.com/entropiee12/zov.git refs/heads/main | cut -f1)
-          lsp_sha=$(git ls-remote https://github.com/entropiee12/zov-lsp.git refs/heads/main | cut -f1)
+          zov_sha=$(git ls-remote --exit-code https://github.com/entropiee12/zov.git HEAD | cut -f1)
+          lsp_sha=$(git ls-remote --exit-code https://github.com/entropiee12/zov-lsp.git refs/heads/main | cut -f1)
           next_state="extensions=${extensions_sha} zov=${zov_sha} lsp=${lsp_sha}"
 
           previous_state=""
-          if git fetch --no-tags --quiet origin nightly-state; then
+          if git fetch --no-tags --quiet origin refs/heads/nightly-state:refs/remotes/origin/nightly-state; then
             previous_state=$(git show refs/remotes/origin/nightly-state:nightly-state.txt 2>/dev/null || true)
           fi
 
-          if [ "$previous_state" = "$next_state" ]; then
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$previous_state" = "$next_state" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Nightly skipped: extensions, compiler, and language server are unchanged."
           else
@@ -46,7 +51,7 @@ jobs:
           fi
           echo "state=$next_state" >> "$GITHUB_OUTPUT"
 
-  nightly:
+  package:
     runs-on: ubuntu-latest
     needs: probe
     if: needs.probe.outputs.changed == 'true'
@@ -63,13 +68,43 @@ jobs:
           java-version: '21'
       - name: Package every extension
         run: |
-          bash scripts/package-vscode.sh nightly
-          bash scripts/package-intellij.sh nightly
-          bash scripts/package-zed.sh nightly "$GITHUB_SHA"
-          bash scripts/package-neovim.sh nightly
+          set -euo pipefail
+          # Editor manifests need a numeric version. Keep public asset names stable.
+          version="0.${GITHUB_RUN_NUMBER}.0"
+          bash scripts/package-vscode.sh "$version"
+          bash scripts/package-intellij.sh "$version"
+          bash scripts/package-zed.sh "$version" "$GITHUB_SHA"
+          bash scripts/package-neovim.sh "$version"
           cd dist
+          mv "zov-vscode-$version.vsix" zov-vscode-nightly.vsix
+          mv "zov-intellij-$version.zip" zov-intellij-nightly.zip
+          mv "zov-zed-$version.tar.gz" zov-zed-nightly.tar.gz
+          mv "zov-neovim-$version.tar.gz" zov-neovim-nightly.tar.gz
           sha256sum *.vsix *.zip *.tar.gz > SHA256SUMS
-          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editor-nightly
+          path: |
+            dist/*.vsix
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    needs: [probe, package]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: editor-nightly
+          path: dist
+      - run: cd dist && sha256sum -c SHA256SUMS
       - name: Move the nightly tag to this commit
         run: |
           set -euo pipefail
@@ -90,7 +125,7 @@ jobs:
             dist/*.vsix
             dist/*.zip
             dist/*.tar.gz
-            SHA256SUMS
+            dist/SHA256SUMS
           body: |
             Combined nightly build for VS Code, IntelliJ/CLion, Zed, and Neovim from `${{ github.sha }}`.
 
@@ -103,8 +138,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git fetch --no-tags --quiet origin nightly-state; then
-            git switch nightly-state
+          if git fetch --no-tags --quiet origin refs/heads/nightly-state:refs/remotes/origin/nightly-state; then
+            git switch --detach refs/remotes/origin/nightly-state
           else
             git switch --orphan nightly-state
           fi
@@ -114,7 +149,7 @@ jobs:
             echo "Nightly state already up to date."
           else
             git commit -m "nightly state: $GITHUB_SHA"
-            git push origin nightly-state
+            git push origin HEAD:refs/heads/nightly-state
           fi
 
   skipped:
