@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/nightly.yml'
       - 'scripts/package-*.sh'
+      - 'intellij/build.gradle.kts'
 
 permissions:
   contents: read
