@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           extensions_sha=$(git rev-parse HEAD)
           zov_sha=$(git ls-remote --exit-code https://github.com/entropiee12/zov.git HEAD | cut -f1)
-          lsp_sha=$(git ls-remote --exit-code https://github.com/entropiee12/zov-lsp.git refs/heads/main | cut -f1)
+          lsp_sha=$(git ls-remote --exit-code https://github.com/entropiee12/zov-lsp.git HEAD | cut -f1)
           next_state="extensions=${extensions_sha} zov=${zov_sha} lsp=${lsp_sha}"
 
           previous_state=""
