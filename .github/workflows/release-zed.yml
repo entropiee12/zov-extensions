@@ -37,8 +37,8 @@ jobs:
             Zov Zed extension ${{ steps.ref.outputs.version }}.
 
             Specification and release history:
-            https://entropiee12.github.io/zov-docs/language/specification/ and
-            https://entropiee12.github.io/zov-docs/releases/changelog/
+            https://zov-lang.pages.dev/language/specification/ and
+            https://zov-lang.pages.dev/releases/changelog/
 
             Commits for this release: https://github.com/entropiee12/zov-extensions/commits/${{ steps.ref.outputs.tag }}
 
