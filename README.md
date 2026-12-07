@@ -30,7 +30,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and pull request standar
 ## Licensing by component
 
 The repository and editor extension software use the licenses identified by
-their existing `LICENSE` files and package metadata. The Zovi icons shipped
+their existing `LICENSE` files and package metadata. The Zovi icons for The Zov Programming Language shipped
 with the VS Code and IntelliJ extensions are separate branding assets; their
 proposed terms are in the [ZOV Brand Usage License 1.0
 (ZBUL-1.0)](https://github.com/entropiee12/zov/blob/master/LICENSES/ZOV-Brand-Usage-1.0.txt).
