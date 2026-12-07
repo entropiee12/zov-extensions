@@ -1,11 +1,8 @@
-Draft notice for the official editor icon for The Zov Programming Language.
-
-The Zovi artwork in this directory is proposed to be covered by the ZOV Brand
-Usage License 1.0 (ZBUL-1.0), identifier
-LicenseRef-ZOV-Brand-Usage-1.0. The proposal is awaiting maintainer and
-appropriate legal review and is not yet an effective license.
+The official editor icon for The Zov Programming Language is covered by the
+ZOV Brand Usage License 1.0 (ZBUL-1.0), identifier
+LicenseRef-ZOV-Brand-Usage-1.0.
 
 Attribution: Zovi is the official mascot of The Zov Programming Language.
 
-Canonical proposed license text:
+Canonical license text:
 https://github.com/entropiee12/zov/blob/master/LICENSES/ZOV-Brand-Usage-1.0.txt
