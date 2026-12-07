@@ -26,3 +26,15 @@ VS Code supports `zov.lsp.path`. Zed, IntelliJ, and Neovim look for `zov-lsp` on
 The maintainer directs and reviews the project. AI assists with implementation, tests, and documentation.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and pull request standards.
+
+## Licensing by component
+
+The repository and editor extension software use the licenses identified by
+their existing `LICENSE` files and package metadata. The Zovi icons shipped
+with the VS Code and IntelliJ extensions are separate branding assets; their
+proposed terms are in the [ZOV Brand Usage License 1.0
+(ZBUL-1.0)](https://github.com/entropiee12/zov/blob/master/LICENSES/ZOV-Brand-Usage-1.0.txt).
+The proposal is pending maintainer and appropriate legal review. It is a
+custom license, not SPDX-listed or OSI-approved, and uses the custom identifier
+`LicenseRef-ZOV-Brand-Usage-1.0`. The source includes notices alongside the icons with attribution and the
+canonical license link; image sidecars use the custom LicenseRef identifier.
