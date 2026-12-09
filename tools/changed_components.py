@@ -6,7 +6,7 @@ import sys
 
 EDITORS = ("vscode", "zed", "intellij", "neovim")
 GLOBAL = ("scripts/", "tools/", "tests/", "grammar.js", "package.json", "package-lock.json", ".github/workflows/ci.yml")
-DOCS = ("README.md", "CONTRIBUTING.md", "AGENTS.md", "LICENSE", "docs/", ".github/pull_request_template.md")
+DOCS = {"README.md", "CONTRIBUTING.md", "AGENTS.md", "LICENSE", ".github/pull_request_template.md"}
 
 
 def classify(paths, component):
@@ -15,7 +15,7 @@ def classify(paths, component):
     for path in paths:
         if not path or path.startswith("/") or ".." in path.split("/"):
             return True
-        if path.startswith(DOCS):
+        if path in DOCS or (path.startswith("docs/") and path.endswith(".md")):
             continue
         if path.startswith(GLOBAL) or path.startswith(".github/workflows/"):
             return True
@@ -55,6 +55,9 @@ def changed_paths(base, head):
 
 if __name__ == "__main__":
     try:
+        if os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+            print("true")
+            raise SystemExit(0)
         base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
         if not base or not head:
             raise ValueError("missing base/head SHA")
