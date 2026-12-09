@@ -1,7 +1,31 @@
 name: CI
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
+  classify:
+    runs-on: ubuntu-latest
+    outputs:
+      vscode: ${{ steps.paths.outputs.vscode }}
+      zed: ${{ steps.paths.outputs.zed }}
+      intellij: ${{ steps.paths.outputs.intellij }}
+      neovim: ${{ steps.paths.outputs.neovim }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: paths
+        name: Classify changed paths (unknown means full CI)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          for component in vscode zed intellij neovim; do
+            echo "$component=$(python3 tools/changed_components.py "$component")" >> "$GITHUB_OUTPUT"
+          done
   vscode:
+    if: github.event_name == 'workflow_dispatch' || needs.classify.outputs.vscode == 'true'
+    needs: [classify]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +41,8 @@ jobs:
       - run: npm run package
         working-directory: vscode
   zed:
+    if: github.event_name == 'workflow_dispatch' || needs.classify.outputs.zed == 'true'
+    needs: [classify]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +51,8 @@ jobs:
           grep -F 'repository = "https://github.com/entropiee12/zov-extensions"' zed/extension.toml
           test -f grammar.js
   intellij:
+    if: github.event_name == 'workflow_dispatch' || needs.classify.outputs.intellij == 'true'
+    needs: [classify]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +63,8 @@ jobs:
       - run: ./gradlew buildPlugin
         working-directory: intellij
   neovim:
+    if: github.event_name == 'workflow_dispatch' || needs.classify.outputs.neovim == 'true'
+    needs: [classify]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,3 +86,39 @@ jobs:
           nvim --headless -u NONE -n --noplugin \
             -c 'lua for _, f in ipairs({"neovim/plugin/zov.lua","neovim/ftplugin/zov.lua","neovim/lua/zov/init.lua"}) do local ok, err = loadfile(f); assert(ok, err); end' \
             -c 'quit'
+  required:
+    name: Editor CI skip verification
+    if: always()
+    needs: [classify, vscode, zed, intellij, neovim]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify each editor job ran or was correctly skipped
+        env:
+          EVENT: ${{ github.event_name }}
+          CLASSIFIER_RESULT: ${{ needs.classify.result }}
+          VSCODE: ${{ needs.vscode.result }}
+          RUN_VSCODE: ${{ needs.classify.outputs.vscode }}
+          ZED: ${{ needs.zed.result }}
+          RUN_ZED: ${{ needs.classify.outputs.zed }}
+          INTELLIJ: ${{ needs.intellij.result }}
+          RUN_INTELLIJ: ${{ needs.classify.outputs.intellij }}
+          NEOVIM: ${{ needs.neovim.result }}
+          RUN_NEOVIM: ${{ needs.classify.outputs.neovim }}
+        run: |
+          set -eu
+          test "$CLASSIFIER_RESULT" = success
+          check_job() {
+            name="$1"; result="$2"; should_run="$3"
+            if [ "$EVENT" = workflow_dispatch ] || [ "$should_run" = true ]; then
+              test "$result" = success
+            elif [ "$should_run" = false ]; then
+              test "$result" = skipped
+            else
+              echo "Missing classification for $name"
+              exit 1
+            fi
+          }
+          check_job vscode "$VSCODE" "$RUN_VSCODE"
+          check_job zed "$ZED" "$RUN_ZED"
+          check_job intellij "$INTELLIJ" "$RUN_INTELLIJ"
+          check_job neovim "$NEOVIM" "$RUN_NEOVIM"
