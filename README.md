@@ -1,10 +1,8 @@
 <p align="center">
-  <a href="https://zov-lang.pages.dev/about/brand/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://zov-lang.pages.dev/assets/zovi/white-transparent/zovi-white-transparent-64.png">
-      <img src="https://zov-lang.pages.dev/assets/zovi/black-transparent/zovi-black-transparent-64.png" alt="Zovi, the Zov mascot" width="48" />
-    </picture><br />View the Zovi brand guide
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://zov-lang.pages.dev/assets/zovi/white-transparent/zovi-white-transparent-64.png">
+    <img src="https://zov-lang.pages.dev/assets/zovi/black-transparent/zovi-black-transparent-64.png" alt="Zovi, the Zov mascot" width="48" />
+  </picture>
 </p>
 
 # Zov editor extensions
@@ -45,3 +43,5 @@ with the VS Code and IntelliJ extensions are separate branding assets covered by
 It is a separate custom license, not SPDX-listed or OSI-approved, and uses the custom identifier
 `LicenseRef-ZOV-Brand-Usage-1.0`. The source includes notices alongside the icons with attribution and the
 canonical license link; image sidecars use the custom LicenseRef identifier.
+
+[Zovi brand guide](https://zov-lang.pages.dev/about/brand/)
