@@ -29,8 +29,15 @@ class ClassificationTests(unittest.TestCase):
         )
 
     def test_unparseable_diff_is_rejected(self):
-        for raw in (b"", b"X\0unknown\0", b"R100\0only-old\0"):
-            with self.subTest(raw=raw), self.assertRaises((ValueError, IndexError)):
+        for raw in (
+            b"",
+            b"X\0unknown\0",
+            b"R100\0only-old\0",
+            b"M\0README.md",  # Missing the final NUL delimiter.
+            b"M\0README.md\0R100\0only-old\0",  # Partial trailing rename.
+            b"M\0README.md\0C100\0source\0",  # Partial trailing copy.
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
                 changed.parse_name_status(raw)
 
     def test_editor_scoped_changes(self):

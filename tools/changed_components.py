@@ -30,13 +30,19 @@ def classify(paths, component):
 
 def parse_name_status(data):
     raw = data.split(b"\0")
+    if not raw or raw[-1] != b"":
+        raise ValueError("incomplete NUL-delimited diff")
+    raw.pop()
     paths, i = [], 0
-    while i < len(raw) and raw[i]:
+    while i < len(raw):
         status = raw[i].decode("ascii", "strict")
         i += 1
         if status[:1] not in ("A", "M", "D", "T", "U", "R", "C"):
             raise ValueError("unknown git status")
-        for _ in range(2 if status[:1] in ("R", "C") else 1):
+        path_count = 2 if status[:1] in ("R", "C") else 1
+        if i + path_count > len(raw):
+            raise ValueError("truncated path record in diff")
+        for _ in range(path_count):
             path = raw[i].decode("utf-8", "strict")
             i += 1
             if not path:
