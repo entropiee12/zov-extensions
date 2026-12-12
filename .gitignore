@@ -11,3 +11,8 @@ neovim/parser/
 /parser/
 /dist/
 .DS_Store
+
+# Never commit account-specific Codex state.
+.codex/config.local.toml
+.codex/auth.json
+.codex/credentials.json

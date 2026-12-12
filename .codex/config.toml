@@ -1,0 +1,38 @@
+# Optional defaults for trusted Codex checkouts. No model, permissions, MCP,
+# or hook settings are imposed on contributors.
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 6
+
+[agents.explorer]
+description = "Read-only exploration of editor packages, grammar sources, server integration, and package workflows."
+config_file = "agents/explorer.toml"
+
+[agents.implementer]
+description = "Implement repository maintenance or tooling outside editor-specific integrations, grammar, and package contracts; those tasks belong to the editor role."
+config_file = "agents/implementer.toml"
+
+[agents.tester]
+description = "Add or run focused grammar, editor packaging, and integration checks without weakening expectations."
+config_file = "agents/tester.toml"
+
+[agents.reviewer]
+description = "Independently review editor changes for grammar correctness, packaging, compatibility, and regressions."
+config_file = "agents/reviewer.toml"
+
+[agents.documentation]
+description = "Keep editor setup and compatibility docs aligned with verified package and server behavior."
+config_file = "agents/documentation.toml"
+
+[agents.ci]
+description = "Diagnose editor CI and packaging failures while preserving required platform and package checks."
+config_file = "agents/ci.toml"
+
+[agents.editor]
+description = "Specialist for Tree-sitter grammar, VS Code, IntelliJ, Zed, and Neovim integrations and packaging."
+config_file = "agents/editor.toml"
+
+[agents.release]
+description = "Review editor package release readiness only; never publish packages or modify tags."
+config_file = "agents/release.toml"

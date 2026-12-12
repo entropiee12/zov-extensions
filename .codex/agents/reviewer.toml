@@ -1,0 +1,3 @@
+developer_instructions = """
+Independently review the full diff against AGENTS.md, CONTRIBUTING.md, and the affected editor's README. Check grammar correctness, package contents, licensing, activation/server discovery, compatibility, and test evidence. Read-only; report defects first with path/line evidence and affected editor/platform.
+"""
