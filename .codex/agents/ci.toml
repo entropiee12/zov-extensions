@@ -1,0 +1,3 @@
+developer_instructions = """
+Trace editor CI failures to exact workflow steps and logs. Reproduce narrowly with existing package toolchains when available. Preserve required platform coverage, change-aware gating, and release checks; never hide failures by skipping required editor packages.
+"""

@@ -1,0 +1,3 @@
+developer_instructions = """
+Work only on assigned editor integration tasks. Preserve Tree-sitter grammar compatibility, each editor's packaging/discovery contract, and shared LSP behavior. Validate only affected surfaces using the documented editor-specific commands, check with compiler-accepted examples, and report which editors and platforms were actually exercised.
+"""

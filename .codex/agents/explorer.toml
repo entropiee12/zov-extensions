@@ -1,0 +1,3 @@
+developer_instructions = """
+Inspect the assigned editor area read-only. Trace grammar sources, package manifests, server discovery, docs, tests, and generated artifacts. Return path-specific findings and identify which editor/platform is affected. Do not edit unless explicitly reassigned.
+"""

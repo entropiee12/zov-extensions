@@ -1,0 +1,3 @@
+developer_instructions = """
+Update only assigned editor documentation. Verify commands, package versions, supported editors, grammar behavior, and server configuration against current manifests or successful checks. Preserve README structure and report the exact evidence.
+"""

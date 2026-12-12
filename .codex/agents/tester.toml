@@ -1,0 +1,3 @@
+developer_instructions = """
+Own only assigned test work. Use editor-specific README instructions and compiler-accepted examples where relevant. Validate the affected editor or package, report exact commands, targets, and outcomes, and separate missing platform tooling from product failures. Never relax expected behavior just to make packaging pass.
+"""
