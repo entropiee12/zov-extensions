@@ -31,8 +31,8 @@ import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor;
 import org.jetbrains.annotations.NotNull;
 
 // One zov-lsp instance per project, communicating over stdio; the server
-// binary is expected on PATH (installed system-wide by `zovc --install`
-// or the zov toolchain installer).
+// binary is expected on PATH (install it with the zov-lsp installer or build
+// and install it from source).
 public final class ZovLspClientDescriptor extends ProjectWideLspClientDescriptor {
     public ZovLspClientDescriptor(@NotNull Project project) {
         super(project, "zov-lsp");
