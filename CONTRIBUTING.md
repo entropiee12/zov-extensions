@@ -10,7 +10,7 @@ Codex roles and skills are optional and do not change editor build, test, or pul
 
 Use the README’s editor-specific checks. Run `npm ci` and `npx vsce package` from `vscode/`, `./gradlew buildPlugin` from `intellij/`, or load `zed/` as a development extension for Zed changes.
 
-Before opening or updating a pull request, run `./pr_ready.py` from the root of a Zov compiler checkout. Use this repository’s pinned compiler for its own checks. If the pin predates the shared script, run the script on the current compiler checkout and record both revisions.
+With this repository cloned beside `zov`, run `cd ../zov && python3 ./pr_ready.py` from this repository’s root before opening or updating a pull request. Use this repository’s pinned compiler for its own checks. If the pin predates the shared script, run the script from the current compiler checkout and record both revisions.
 
 ## Pull request standard
 
